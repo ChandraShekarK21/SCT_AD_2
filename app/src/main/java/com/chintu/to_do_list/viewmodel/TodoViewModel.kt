@@ -52,4 +52,10 @@ class TodoViewModel : ViewModel() {
                 )
         }
     }
+    fun clearCompletedTasks() {
+
+        tasks.removeAll {
+            it.isCompleted
+        }
+    }
 }
