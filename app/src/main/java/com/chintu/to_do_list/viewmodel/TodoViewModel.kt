@@ -3,10 +3,26 @@ package com.chintu.to_do_list.viewmodel
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import com.chintu.to_do_list.data.Task
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import com.chintu.to_do_list.utils.PreferenceManager
 
-class TodoViewModel : ViewModel() {
+class TodoViewModel(
+    application: Application
+) : AndroidViewModel(application) {
+
+    private val preferenceManager =
+        PreferenceManager(application)
+
+    private val gson = Gson()
 
     val tasks = mutableStateListOf<Task>()
+
+    init {
+        loadTasks()
+    }
 
     fun addTask(title: String) {
 
@@ -18,10 +34,12 @@ class TodoViewModel : ViewModel() {
                 title = title
             )
         )
+        saveTasks()
     }
 
     fun deleteTask(task: Task) {
         tasks.remove(task)
+        saveTasks()
     }
 
     fun toggleTask(task: Task) {
@@ -34,6 +52,7 @@ class TodoViewModel : ViewModel() {
                 task.copy(
                     isCompleted = !task.isCompleted
                 )
+            saveTasks()
         }
     }
 
@@ -50,6 +69,7 @@ class TodoViewModel : ViewModel() {
                 task.copy(
                     title = newTitle
                 )
+            saveTasks()
         }
     }
     fun clearCompletedTasks() {
@@ -57,5 +77,29 @@ class TodoViewModel : ViewModel() {
         tasks.removeAll {
             it.isCompleted
         }
+        saveTasks()
     }
+    private fun saveTasks() {
+
+        val json = gson.toJson(tasks)
+
+        preferenceManager.saveTasks(json)
+    }
+    private fun loadTasks() {
+
+        val json = preferenceManager.getTasks()
+
+        if (json.isNotEmpty()) {
+
+            val type =
+                object : TypeToken<List<Task>>() {}.type
+
+            val savedTasks: List<Task> =
+                gson.fromJson(json, type)
+
+            tasks.clear()
+            tasks.addAll(savedTasks)
+        }
+    }
+
 }

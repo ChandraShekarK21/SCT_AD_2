@@ -17,7 +17,9 @@ import com.chintu.to_do_list.data.Task
 
 @Composable
 fun TodoScreen(
-    viewModel: TodoViewModel
+    viewModel: TodoViewModel,
+    isDarkMode: Boolean,
+    onThemeToggle: () -> Unit
 ) {
 
     var taskText by remember {
@@ -42,6 +44,21 @@ fun TodoScreen(
             text = "To-Do App",
             style = MaterialTheme.typography.headlineMedium
         )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = onThemeToggle
+        ) {
+            Text(
+                if (isDarkMode)
+                    "☀ Light Mode"
+                else
+                    "🌙 Dark Mode"
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         Spacer(modifier = Modifier.height(20.dp))
 
